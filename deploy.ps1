@@ -91,6 +91,7 @@ Push-Location $ScriptDir
     --rsync-path='sudo rsync' `
     --chown='platzeo:platzeo' `
     --exclude='.git' `
+    --exclude='.github' `
     --exclude='node_modules' `
     --exclude='.next/cache' `
     --exclude='.next/dev' `
