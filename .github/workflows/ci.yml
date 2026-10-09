@@ -1,0 +1,47 @@
+name: CI
+
+# Syntax checks for the scripts that run against production: the deploy
+# script, the cron helper and the nginx setup script. Nothing here connects
+# to a server.
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Shell scripts
+        run: |
+          shellcheck --severity=warning nginx/platzeo-cron.sh nginx/setup-oauth-subdomain.sh .full-pass/tools/*.sh
+
+      - name: deploy.ps1 parses
+        shell: pwsh
+        run: |
+          $tokens = $null; $errors = $null
+          [void][System.Management.Automation.Language.Parser]::ParseFile("$PWD/deploy.ps1", [ref]$tokens, [ref]$errors)
+          if ($errors.Count -gt 0) { $errors | ForEach-Object { Write-Host $_ }; exit 1 }
+          "deploy.ps1: no parse errors"
+
+      # --delete removes server-only files, so the two upload lists must not
+      # lose these paths.
+      - name: The upload keeps server-only files
+        run: |
+          for path in "public/uploads" "public/platzeo-staff\*.apk" "\.env"; do
+            grep -q -- "--exclude='$path'" deploy.ps1 || { echo "::error::deploy.ps1 no longer excludes $path"; exit 1; }
+          done
+
+      - name: Cron file
+        run: |
+          # Every job line: five time fields, the user platzeo, the helper.
+          grep -v '^\s*#' nginx/platzeo-app.cron | grep -v '^\s*$' | grep -v '^[A-Z]*=' | while read -r line; do
+            echo "$line" | grep -Eq '^(\S+\s+){5}platzeo\s+platzeo-cron\.sh ' || { echo "::error::unexpected cron line: $line"; exit 1; }
+          done

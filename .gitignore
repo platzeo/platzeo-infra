@@ -1,0 +1,31 @@
+cert/
+*.key
+*.pem
+*.apk
+staff/build-apk.log
+deploy-last.log
+
+# The apps have their own repositories.
+/web/
+/staff/
+/wordpress-plugin/
+
+# Local tooling and editor state.
+/.claude/
+/.github/java-upgrade/
+/.github/modernize/
+
+# Run notes: keep the documents, leave out evidence, build copies,
+# snapshots, backups, logs and every agent's private tool folder (they hold
+# node_modules, browser state and test sessions).
+/.full-pass/evidence/
+/.full-pass/snapshot/
+/.full-pass/snapshot2/
+/.full-pass/backups/
+/.full-pass/tools/*/
+/.full-pass/tools/*.json
+/.full-pass/tools/*.txt
+/.full-pass/tools/*.log
+/.full-pass/*.log
+/.full-pass/reports/*.err
+*.log

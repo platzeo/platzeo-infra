@@ -1,0 +1,16 @@
+# /etc/cron.d/platzeo-app: scheduled work of the Platzeo app.
+# Each line calls one cron route through /usr/local/bin/platzeo-cron.sh, as the
+# user platzeo. Times are the server's (UTC). Output goes to
+# /var/log/platzeo-cron.log; a quiet run writes nothing.
+SHELL=/bin/bash
+PATH=/usr/local/bin:/usr/bin:/bin
+
+# Push notifications, outgoing webhooks, mails to restaurants: every minute.
+* * * * *    platzeo  platzeo-cron.sh "events?job=push" 55  >> /var/log/platzeo-cron.log 2>&1
+# Reminder mails to guests, open requests, expired confirmations.
+*/15 * * * * platzeo  platzeo-cron.sh "reminders" 120        >> /var/log/platzeo-cron.log 2>&1
+# Billing: trial and payment mails, quota, pauses.
+7 * * * *    platzeo  platzeo-cron.sh "billing" 120          >> /var/log/platzeo-cron.log 2>&1
+23 3 * * *   platzeo  platzeo-cron.sh "billing?job=nightly" 300 >> /var/log/platzeo-cron.log 2>&1
+# Nightly clean-up: used-up links, old sessions and tokens, guest retention.
+41 3 * * *   platzeo  platzeo-cron.sh "events?job=prune" 300 >> /var/log/platzeo-cron.log 2>&1
