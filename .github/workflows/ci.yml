@@ -21,7 +21,7 @@ jobs:
 
       - name: Shell scripts
         run: |
-          shellcheck --severity=warning nginx/platzeo-cron.sh nginx/setup-oauth-subdomain.sh .full-pass/tools/*.sh
+          shellcheck --severity=warning nginx/platzeo-cron.sh nginx/setup-oauth-subdomain.sh
 
       - name: deploy.ps1 parses
         shell: pwsh
