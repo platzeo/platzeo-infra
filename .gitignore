@@ -9,6 +9,7 @@ deploy-last.log
 /web/
 /staff/
 /wordpress-plugin/
+/status/
 
 # Local tooling and editor state.
 /.claude/
