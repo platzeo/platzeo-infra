@@ -2,13 +2,14 @@ $ErrorActionPreference = "Stop"
 
 # -- Config -----------------------------------------------------------
 # Colo web VM (web.rath.li), moved from 1blu on 2026-09-19. The app runs as systemd service
-# `platzeo` (user platzeo, [::1]:3600); PostgreSQL 18 is the docker container `platzeo-db`
+# `platzeo@<port>` (user platzeo) in two slots, /opt/platzeo/slot-3600 and slot-3601, of which
+# one is live (/opt/platzeo/active-port); PostgreSQL 18 is the docker container `platzeo-db`
 # (127.0.0.1:5432). SSH as ubuntu (key-only) and use sudo; the old deploy logged in as root.
 # Previous version of this script: deploy.ps1.bak-1blu-2026-09-19
 $Server    = "62.176.249.203"
 $SshUser   = "ubuntu"
 $SshKey    = "$HOME\.ssh\id_colo_ed25519"
-$RemoteApp = "/opt/platzeo/web"
+$RemoteBase = "/opt/platzeo"
 $Remote    = "$SshUser@$Server"
 $ScriptDir = Split-Path -Parent $MyInvocation.MyCommand.Path
 
@@ -50,7 +51,21 @@ Pop-Location
 if ($buildExit -ne 0) { Fail "local build failed" }
 Ok "Build complete"
 
-# -- 1. Upload --------------------------------------------------------
+# -- 1. Pick the slot that is not live ------------------------------
+# The new build goes into the other slot while the live one keeps serving;
+# scripts/activate-slot.sh switches over at the end (step 5).
+Step "Finding the live slot"
+$Active = (ssh -i $SshKey $Remote "sudo cat $RemoteBase/active-port").Trim()
+if ($LASTEXITCODE -ne 0) { Fail "could not read $RemoteBase/active-port" }
+switch ($Active) {
+    "3600" { $NewPort = "3601" }
+    "3601" { $NewPort = "3600" }
+    default { Fail "unexpected active port: '$Active'" }
+}
+$RemoteApp = "$RemoteBase/slot-$NewPort"
+Ok "live: $Active, deploying into slot-$NewPort"
+
+# -- 2. Upload --------------------------------------------------------
 # Direct rsync over SSH: only changed files (and changed chunks within
 # files) are sent, so repeat deploys are fast — most of .next overlaps
 # between builds. No local tarball, no extract step on the server.
@@ -67,6 +82,8 @@ Ok "Build complete"
 #     by /api/admin/upload. WIPING THESE BREAKS EVERY RESTAURANT'S BRANDING.
 #   - public/platzeo-staff*.apk: the staff app's APK, copied to the server by
 #     hand (122 MB, in no repository) and served as /platzeo-staff-<version>.apk.
+# In a slot, .env, public/uploads and the APKs are links into
+# /opt/platzeo/shared; the excludes keep the links.
 # If you add another on-disk persistence path on the server, add it here
 # before the next deploy.
 Step "Uploading to $Server with rsync"
@@ -115,7 +132,7 @@ Pop-Location
 if ($rsyncExit -ne 0) { Fail "rsync failed" }
 Ok "Upload complete"
 
-# -- 4. Install dependencies -----------------------------------------
+# -- 3. Install dependencies -----------------------------------------
 # Lockfile-exact, production-only install. The build already happened
 # locally, so devDependencies (drizzle-kit, tailwind, tsx, eslint) are
 # dead weight on the server.
@@ -125,7 +142,7 @@ ssh -i $SshKey $Remote "sudo -u platzeo bash -c 'cd $RemoteApp && HOME=/opt/plat
 if ($LASTEXITCODE -ne 0) { Fail "npm ci failed" }
 Ok "Dependencies installed"
 
-# -- 5. Run SQL migrations -------------------------------------------
+# -- 4. Run SQL migrations -------------------------------------------
 # run-migrations.sh applies the hand-written drizzle/*.sql files in order, each
 # in its own transaction, tracked idempotently in the _migrations table.
 # db:push was removed: it hangs on rename-conflict prompts over non-TTY SSH even
@@ -137,30 +154,16 @@ ssh -i $SshKey $Remote "sudo -u platzeo bash $RemoteApp/scripts/run-migrations.s
 if ($LASTEXITCODE -ne 0) { Fail "SQL migrations failed" }
 Ok "Migrations applied"
 
-# -- 6. Build ---------------------------------------------------------
-# (Removed — we now build locally in step 0 and ship the .next artifact.)
-
-# -- 7. Restart + health check ---------------------------------------
-# systemd unit /etc/systemd/system/platzeo.service sets NODE_ENV=production and
-# TZ=Europe/Berlin and runs `next start --port 3600 --hostname localhost`.
-# `--hostname localhost` (not 127.0.0.1) matters: proxy.ts rewrites restaurant
-# subdomains to req.nextUrl (= localhost:3600); with any other bind name Next treats
-# that as an external URL and every <slug>.platzeo.de page returns 500.
-# Unlike `pm2 reload` this is a plain restart: a few seconds of 502 during deploys.
-Step "Restarting platzeo service"
-ssh -i $SshKey $Remote "sudo systemctl restart platzeo"
-if ($LASTEXITCODE -ne 0) { Fail "systemctl restart failed" }
-Ok "platzeo restarted"
-
-# /api/health does a `select 1` through the app's DB pool, so a green probe
-# means the new build boots AND can reach Postgres. Retry for ~60 s because
-# next-server needs a few seconds to accept connections after a restart.
-# The app listens on [::1] (localhost resolves to IPv6 on the VM), not 127.0.0.1.
-Step "Waiting for /api/health"
-$HealthCmd = 'for i in $(seq 1 30); do if curl -fsS --max-time 5 "http://[::1]:3600/api/health" >/dev/null; then echo healthy; exit 0; fi; sleep 2; done; echo health check timed out; sudo journalctl -u platzeo -n 40 --no-pager; exit 1'
-ssh -i $SshKey $Remote $HealthCmd
-if ($LASTEXITCODE -ne 0) { Fail "health check failed after reload" }
-Ok "Health check passed"
+# -- 5. Switch to the new slot ---------------------------------------
+# activate-slot.sh starts platzeo@<new port>, waits for /api/health, loads
+# the home page, the login and one restaurant's booking page, then points
+# nginx at the new slot and stops the old one after a short drain. If a
+# check fails it stops the new slot again and the old version stays live,
+# so a deploy causes no 502.
+Step "Switching to slot-$NewPort"
+ssh -i $SshKey $Remote "sudo bash $RemoteApp/scripts/activate-slot.sh $NewPort"
+if ($LASTEXITCODE -ne 0) { Fail "the new slot failed its checks; slot-$Active is still live" }
+Ok "slot-$NewPort is live"
 
 # -- Done -------------------------------------------------------------
 Write-Host "`nDeploy complete!" -ForegroundColor Green

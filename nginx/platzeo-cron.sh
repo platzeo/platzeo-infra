@@ -7,12 +7,12 @@
 # Installed as /usr/local/bin/platzeo-cron.sh and run by /etc/cron.d/platzeo-app
 # as the user platzeo, the only one who can read the app's .env. The secret is
 # read from there at each call and passed in the Authorization header; it is
-# never written anywhere else. The call goes to the app directly ([::1]:3600),
-# not through nginx, with the public host name so that the app answers as on
-# the web.
+# never written anywhere else. The call goes to the live slot directly
+# ([::1]:<port from /opt/platzeo/active-port>), not through nginx, with the
+# public host name so that the app answers as on the web.
 set -euo pipefail
 
-ENV_FILE=/opt/platzeo/web/.env
+ENV_FILE=/opt/platzeo/shared/.env
 ROUTE=${1:?usage: platzeo-cron.sh <path-and-query> [max-seconds]}
 MAX=${2:-120}
 
@@ -26,7 +26,7 @@ fi
 if ! OUT=$(curl -sS -f -m "$MAX" \
   -H "Host: www.platzeo.de" \
   -H "Authorization: Bearer $SECRET" \
-  "http://[::1]:3600/api/cron/$ROUTE" 2>&1); then
+  "http://[::1]:$(cat /opt/platzeo/active-port)/api/cron/$ROUTE" 2>&1); then
   echo "$(date -Is) $ROUTE: FAILED: $OUT" >&2
   exit 1
 fi
