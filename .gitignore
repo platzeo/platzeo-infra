@@ -22,6 +22,7 @@ deploy-last.log
 /.full-pass/evidence/
 /.full-pass/snapshot/
 /.full-pass/snapshot2/
+/.full-pass/snapshot3/
 /.full-pass/backups/
 /.full-pass/tools/*/
 /.full-pass/tools/*.json
