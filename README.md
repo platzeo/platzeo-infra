@@ -59,7 +59,7 @@ DNS for `platzeo.de` and `platzeo.com` is at INWX.
 | `platzeo.de` | web VM | 301 to www |
 | `www.platzeo.de` | web VM | marketing site, admin, platform, APIs |
 | `*.platzeo.de` | web VM | one booking page per restaurant slug |
-| `oauth.platzeo.de` | web VM (wildcard) | OAuth server, own nginx block (`nginx/oauth.platzeo.de.conf`) |
+| `oauth.platzeo.de` | web VM (wildcard) | OAuth server, own block in `nginx/platzeo.conf` |
 | `mcp.platzeo.de` | web VM (wildcard) | MCP server, through the wildcard nginx block |
 | `status.platzeo.de` | netcup1 (own A/AAAA) | status page |
 | `platzeo.com`, `www.platzeo.com` | web VM | 301 to www.platzeo.de |
@@ -170,6 +170,7 @@ None are in any repository.
   APKs and every `.env` must never be overwritten. `deploy.ps1.bak-1blu-2026-09-19`
   is the old script for the retired 1blu server.
 - `nginx/`: files installed on the web VM by hand.
+  - `platzeo.conf` → `/etc/nginx/sites-available/platzeo`, the server blocks.
   - `platzeo-domain-certs.py` → `/usr/local/bin/`, `platzeo-domain-certs.cron` →
     `/etc/cron.d/platzeo-domain-certs`. Every two minutes: certificates and
     nginx files (`/etc/nginx/platzeo-domains.d/`) for the restaurants' own
