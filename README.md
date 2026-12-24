@@ -95,6 +95,23 @@ colo server, shared with other sites. SSH as `ubuntu` with the colo key.
 
 Details, including every step of a deploy: `web/DEPLOY.md`.
 
+**Staging** (VM 134 `plzstage` on the colo server, 10.10.10.91, WireGuard
+only): the same layout as production with an anonymised copy of its data. It
+answers under the real names, so nothing in the app has to know about it. To
+look at it, start a browser that takes the names from there:
+
+```sh
+chrome --user-data-dir=/tmp/platzeo-staging --ignore-certificate-errors \
+  --host-resolver-rules="MAP *.platzeo.de 10.10.10.91, MAP platzeo.de 10.10.10.91"
+```
+
+- Every answer carries the header `X-Platzeo-Staging`. Mails go nowhere, they
+  are at `https://www.platzeo.de/__mail/` in that browser.
+- Logins: vault item "Platzeo – staging accounts".
+- No keys for Stripe, wallets, push, Google or the helpdesk, and its firewall
+  blocks the way to the production servers.
+- Not backed up. `staging/setup.sh` makes it again from an empty Ubuntu VM.
+
 **netcup1** (185.244.195.75), a small VPS at netcup, outside the colo on
 purpose. Runs the status page (systemd `platzeo-status`) next to the Uptime
 Kuma instances for other projects. netcup blocks outgoing SMTP from it, so
@@ -111,8 +128,10 @@ over port 587 with STARTTLS.
   and only takes traffic after its checks pass, so there's no downtime.
   `deploy.ps1` in this repository does the same from a Windows machine
   (`.\deploy.ps1 | Tee-Object -FilePath <absolute path>`, no `2>&1`).
-  Before a deploy whose migrations change existing rows, dump the database
-  and try the migrations on a copy.
+  Before a deploy with migrations, try it on staging: `bash staging/refresh.sh`
+  copies production's data there without names, addresses and secrets,
+  `bash staging/release.sh <branch>` builds and activates a version there with
+  the scripts of the production deploy.
 - **Staff app**: tag `v<version>` or run "Android release" by hand with a
   track. A manual run with a track uploads a draft to Google Play, which is
   then released in the Play Console. The APK on the website is copied to
@@ -162,6 +181,9 @@ None are in any repository.
     (SSE). Not applied anywhere yet; its header says how to install it.
   - `setup-oauth-subdomain.sh`: **outdated**, written for the retired 1blu
     server. Kept for reference only; don't run it.
+- `staging/`: `setup.sh` (runs on the VM), `refresh.sh` and `release.sh` (run on
+  the PC) and `anonymise.sql`. The last one knows every table: after a
+  migration that adds one, `refresh.sh` stops until the table is on a list.
 - `deployment_cert.der`: the Play app signing certificate of the staff app
   (public; for checking fingerprints).
 - `.github/workflows/ci.yml`: shellcheck on the scripts, `deploy.ps1` must
@@ -178,7 +200,7 @@ None are in any repository.
 
 The organisation is on the free plan: private repositories share 2,000
 Actions minutes a month. The biggest user is platzeo-web's nightly "Full
-suite" (about 35 minutes a run, roughly 1,000 minutes a month); an Android
-release takes about 30 minutes. If the minutes run out, scheduled and
+suite" (about 20 minutes a run in three jobs, skipped when nothing has
+changed); a pull request takes about 5 minutes, an Android release about 30. If the minutes run out, scheduled and
 push-triggered runs stop until the next month, the deploy workflows
 included.
