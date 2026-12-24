@@ -1,7 +1,7 @@
 name: CI
 
 # Syntax checks for the scripts that run against production: the deploy
-# script, the cron helper and the nginx setup script. Nothing here connects
+# script and the cron helper. Nothing here connects
 # to a server.
 
 on:
@@ -21,7 +21,7 @@ jobs:
 
       - name: Shell scripts
         run: |
-          shellcheck --severity=warning nginx/platzeo-cron.sh nginx/setup-oauth-subdomain.sh
+          shellcheck --severity=warning nginx/platzeo-cron.sh
 
       - name: deploy.ps1 parses
         shell: pwsh

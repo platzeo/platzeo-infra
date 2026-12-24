@@ -6,13 +6,13 @@ app. Start here.
 
 ## Repositories
 
-All private, in the [platzeo](https://github.com/platzeo) organisation,
+All public except `platzeo-agent-context`, in the [platzeo](https://github.com/platzeo) organisation,
 default branch `master`. Check them out next to each other; the folder names
 are what the scripts in each repository expect:
 
 | Folder | Repository | What | Deploy |
 | --- | --- | --- | --- |
-| `./` | [platzeo-infra](https://github.com/platzeo/platzeo-infra) | this overview, `deploy.ps1`, server files in `nginx/`, run notes | files installed by hand |
+| `./` | [platzeo-infra](https://github.com/platzeo/platzeo-infra) | this overview, `deploy.ps1`, server files in `nginx/`, staging | files installed by hand |
 | `web/` | [platzeo-web](https://github.com/platzeo/platzeo-web) | the web app: booking pages, widget, admin, platform, API, OAuth, MCP (Next.js, PostgreSQL) | workflow "Deploy", started by hand |
 | `staff/` | [platzeo-staff-app](https://github.com/platzeo/platzeo-staff-app) | the Android app for restaurant staff (Expo) | workflow "Android release" → Google Play draft |
 | `wordpress-plugin/` | [platzeo-wordpress-plugin](https://github.com/platzeo/platzeo-wordpress-plugin) | the WordPress plugin | zip built by hand, served by the web app |
@@ -167,8 +167,7 @@ None are in any repository.
 
 - `deploy.ps1`: the Windows deploy described above. Keep its exclude list
   equal to the one in platzeo-web's `deploy.yml`: `public/uploads`, the staff
-  APKs and every `.env` must never be overwritten. `deploy.ps1.bak-1blu-2026-09-19`
-  is the old script for the retired 1blu server.
+  APKs and every `.env` must never be overwritten.
 - `nginx/`: files installed on the web VM by hand.
   - `platzeo.conf` → `/etc/nginx/sites-available/platzeo`, the server blocks.
   - `platzeo-domain-certs.py` → `/usr/local/bin/`, `platzeo-domain-certs.cron` →
@@ -200,18 +199,9 @@ None are in any repository.
 - `.github/workflows/ci.yml`: shellcheck on the scripts, `deploy.ps1` must
   parse, its excludes must still be there, and every cron line must call the
   helper as `platzeo`.
-- `.full-pass/`: notes from the full test-and-fix pass of October 2026.
-  `REPORT.md` (what was done and deployed), `TODO-LATER.md` (still open),
-  `DECISIONS.md` (product decisions), findings and verifier reports.
-  `LOGINS.md` lists the seed logins of the local docker databases; they don't
-  work in production. `STATE.md` stopped being updated on 2026-10-08.
-- `TODO-FEATURES.md`: features the product doesn't have yet.
 
-## GitHub Actions minutes
+## GitHub Actions
 
-The organisation is on the free plan: private repositories share 2,000
-Actions minutes a month. The biggest user is platzeo-web's nightly "Full
-suite" (about 20 minutes a run in three jobs, skipped when nothing has
-changed); a pull request takes about 5 minutes, an Android release about 30. If the minutes run out, scheduled and
-push-triggered runs stop until the next month, the deploy workflows
-included.
+The repositories are public, so the runners cost nothing. platzeo-web runs its
+full suite on every pull request that is no draft, and nightly. Pull requests
+from outside the organisation need an approval before a workflow runs.
