@@ -19,7 +19,9 @@ SELECT unnest(string_to_array(trim(regexp_replace($$
   push_outbox push_deliveries rate_limits restaurant_mail_outbox
   guest_mail_outbox audit_log stripe_events stripe_objects stripe_payments
   booking_events user_two_factor two_factor_backup_codes data_imports
-  data_import_rows data_import_changes
+  data_import_rows data_import_changes api_idempotency_keys calendar_feeds
+  custom_domains payment_accounts guest_payments payment_terms
+  payment_attempts payment_refunds payment_disputes payment_differences
 $$, '\s+', ' ', 'g')), ' ')), 'empty';
 INSERT INTO plan
 SELECT unnest(string_to_array(trim(regexp_replace($$
@@ -82,7 +84,13 @@ UPDATE credit_ledger SET note = NULL, stripe_ref = NULL, stripe_payment_intent =
 UPDATE restaurant_closures SET note = NULL;
 UPDATE restaurant_notification_settings SET recipients = '[]'::jsonb;
 UPDATE staff_devices SET fingerprint = 'staging-' || id::text, name = 'Gerät ' || left(id::text, 4);
-UPDATE webhooks SET active = false, url = 'https://staging.example/webhook', secret = md5(random()::text), headers = '{}'::jsonb, last_error = NULL;
+UPDATE webhooks SET active = false, name = 'Webhook ' || left(id::text, 4), url = 'https://staging.example/webhook', secret = md5(random()::text), headers = '{}'::jsonb, last_error = NULL;
+-- The keys are gone, so no webhook may name one.
+DO $$ BEGIN
+  IF EXISTS (SELECT 1 FROM information_schema.columns WHERE table_schema = 'public' AND table_name = 'webhooks' AND column_name = 'api_key_id') THEN
+    EXECUTE 'UPDATE webhooks SET api_key_id = NULL';
+  END IF;
+END $$;
 UPDATE organisations SET name = 'Betrieb ' || left(id::text, 4), billing_email = pg_temp.person(id, 'mail'),
   stripe_customer_id = NULL, stripe_subscription_id = NULL, stripe_subscription_status = NULL;
 UPDATE restaurants SET owner_email = pg_temp.person(id, 'mail'), email = pg_temp.person(id, 'mail'),

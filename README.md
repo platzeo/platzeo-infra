@@ -170,6 +170,9 @@ None are in any repository.
   APKs and every `.env` must never be overwritten. `deploy.ps1.bak-1blu-2026-09-19`
   is the old script for the retired 1blu server.
 - `nginx/`: files installed on the web VM by hand.
+  `platzeo-log.conf` goes to `/etc/nginx/conf.d/` and keeps tokens in links out
+  of the access log. Every Platzeo server block logs with `access_log
+  /var/log/nginx/access.log platzeo;`.
   - `platzeo-cron.sh` → `/usr/local/bin/`, `platzeo-app.cron` →
     `/etc/cron.d/platzeo-app`. Every minute: push notifications, webhooks
     and mails to restaurants. Every 15 minutes: guest reminders. Hourly and
