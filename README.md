@@ -191,7 +191,6 @@ None are in any repository.
   - `oauth.platzeo.de.conf`: the nginx server block for the OAuth host.
   - `platzeo-event-stream.conf`: nginx settings for the live event stream
     (SSE). Not applied anywhere yet; its header says how to install it.
-  - `setup-oauth-subdomain.sh`: **outdated**, written for the retired 1blu
     server. Kept for reference only; don't run it.
 - `staging/`: `setup.sh` (runs on the VM), `refresh.sh` and `release.sh` (run on
   the PC) and `anonymise.sql`. The last one knows every table: after a
