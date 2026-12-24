@@ -18,7 +18,8 @@ SELECT unnest(string_to_array(trim(regexp_replace($$
   loyalty_apple_device_registrations loyalty_idempotency_keys realtime_events
   push_outbox push_deliveries rate_limits restaurant_mail_outbox
   guest_mail_outbox audit_log stripe_events stripe_objects stripe_payments
-  booking_events user_two_factor two_factor_backup_codes
+  booking_events user_two_factor two_factor_backup_codes data_imports
+  data_import_rows data_import_changes
 $$, '\s+', ' ', 'g')), ' ')), 'empty';
 INSERT INTO plan
 SELECT unnest(string_to_array(trim(regexp_replace($$
