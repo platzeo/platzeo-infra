@@ -20,10 +20,13 @@ fi
 [ -e "$TREE/node_modules" ] || cmd //c mklink //J "$(cygpath -w "$TREE/node_modules")" "$(cygpath -w "$PLATZEO_WEB/node_modules")" >/dev/null
 [ ! -e "$TREE/.env" ] || { echo "$TREE has an .env, which would end up in the build" >&2; exit 1; }
 cd "$TREE"
-echo "building ${COMMIT:0:7} ..."
-NEXT_TELEMETRY_DISABLED=1 PLATZEO_TEST_BUILD=1 npm run build > /tmp/platzeo-staging-build.log 2>&1 || { tail -30 /tmp/platzeo-staging-build.log; exit 1; }
+if [ "$(cat .next/built-from 2>/dev/null)" != "$COMMIT" ]; then
+  echo "building ${COMMIT:0:7} ..."
+  NEXT_TELEMETRY_DISABLED=1 PLATZEO_TEST_BUILD=1 npm run build > /tmp/platzeo-staging-build.log 2>&1 || { tail -30 /tmp/platzeo-staging-build.log; exit 1; }
+  echo "$COMMIT" > .next/built-from
+fi
 
-NEW=$($STAGING 'case "$(cat /opt/platzeo/active-port 2>/dev/null)" in 3600) echo 3601;; *) echo 3600;; esac')
+NEW=$($STAGING 'case "$(sudo cat /opt/platzeo/active-port 2>/dev/null)" in 3600) echo 3601;; *) echo 3600;; esac')
 echo "uploading into slot-$NEW ..."
 tar -czf - --exclude=./node_modules --exclude=./.git --exclude=./.github --exclude=./.next/cache --exclude=./.next/dev \
   --exclude=./dev --exclude=./tests --exclude=./public/uploads . |
