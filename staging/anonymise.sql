@@ -26,7 +26,7 @@ SELECT unnest(string_to_array(trim(regexp_replace($$
   custom_roles doc_articles doc_categories loyalty_programs loyalty_rewards
   reservation_usage resource_blocks resource_categories resource_opening_hours
   resources restaurant_slug_redirects shifts tables tags user_restaurants
-  staff_push_preferences events
+  staff_push_preferences events cron_heartbeats
 $$, '\s+', ' ', 'g')), ' ')), 'keep';
 INSERT INTO plan
 SELECT unnest(string_to_array(trim(regexp_replace($$
