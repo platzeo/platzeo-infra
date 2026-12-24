@@ -20,7 +20,7 @@ SELECT unnest(string_to_array(trim(regexp_replace($$
   guest_mail_outbox audit_log stripe_events stripe_objects stripe_payments
   booking_events user_two_factor two_factor_backup_codes data_imports
   data_import_rows data_import_changes api_idempotency_keys calendar_feeds
-  waitlist_entries reservation_change_requests
+  waitlist_entries reservation_change_requests guest_mail_texts
   custom_domains payment_accounts guest_payments payment_terms
   payment_attempts payment_refunds payment_disputes payment_differences
 $$, '\s+', ' ', 'g')), ' ')), 'empty';
@@ -30,7 +30,7 @@ SELECT unnest(string_to_array(trim(regexp_replace($$
   custom_roles doc_articles doc_categories loyalty_programs loyalty_rewards
   reservation_usage resource_blocks resource_categories resource_opening_hours
   resources restaurant_slug_redirects shifts tables tags user_restaurants
-  staff_push_preferences events cron_heartbeats
+  staff_push_preferences events cron_heartbeats review_mail_settings
 $$, '\s+', ' ', 'g')), ' ')), 'keep';
 INSERT INTO plan
 SELECT unnest(string_to_array(trim(regexp_replace($$
