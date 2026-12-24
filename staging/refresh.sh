@@ -6,8 +6,8 @@
 #   bash staging/refresh.sh
 #
 # Afterwards every account has the password of the vault item "Platzeo –
-# staging accounts". admin@staging.invalid is a platform admin and
-# owner@staging.invalid an organisation owner.
+# staging accounts". admin@staging.example is a platform admin and
+# owner@staging.example an organisation owner.
 set -euo pipefail
 cd "$(dirname "$0")"
 WEB="ssh -o BatchMode=yes -i $HOME/.ssh/id_colo_ed25519 ubuntu@62.176.249.203"

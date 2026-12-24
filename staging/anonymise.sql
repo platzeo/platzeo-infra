@@ -61,7 +61,7 @@ CREATE FUNCTION pg_temp.person(id uuid, part text) RETURNS text LANGUAGE sql IMM
   SELECT CASE part
     WHEN 'first' THEN (ARRAY['Anna','Ben','Clara','David','Elif','Finn','Greta','Hannes','Ida','Jonas','Klara','Leo','Mia','Noah','Oda','Paul'])[1 + abs(hashtext(id::text)) % 16]
     WHEN 'last' THEN (ARRAY['Ahrens','Brandt','Cordes','Dahl','Ebert','Funke','Gruber','Hartwig','Imhof','Jansen','Keller','Lorenz','Maurer','Nolte','Otten','Peters'])[1 + abs(hashtext(id::text || 'n')) % 16]
-    WHEN 'mail' THEN 'p-' || left(replace(id::text, '-', ''), 12) || '@staging.invalid'
+    WHEN 'mail' THEN 'p-' || left(replace(id::text, '-', ''), 12) || '@staging.example'
     WHEN 'phone' THEN '0151 ' || lpad((abs(hashtext(id::text || 'p')) % 10000000)::text, 7, '0')
   END
 $$;
@@ -81,7 +81,7 @@ UPDATE credit_ledger SET note = NULL, stripe_ref = NULL, stripe_payment_intent =
 UPDATE restaurant_closures SET note = NULL;
 UPDATE restaurant_notification_settings SET recipients = '[]'::jsonb;
 UPDATE staff_devices SET fingerprint = 'staging-' || id::text, name = 'Gerät ' || left(id::text, 4);
-UPDATE webhooks SET active = false, url = 'https://staging.invalid/webhook', secret = md5(random()::text), headers = '{}'::jsonb, last_error = NULL;
+UPDATE webhooks SET active = false, url = 'https://staging.example/webhook', secret = md5(random()::text), headers = '{}'::jsonb, last_error = NULL;
 UPDATE organisations SET name = 'Betrieb ' || left(id::text, 4), billing_email = pg_temp.person(id, 'mail'),
   stripe_customer_id = NULL, stripe_subscription_id = NULL, stripe_subscription_status = NULL;
 UPDATE restaurants SET owner_email = pg_temp.person(id, 'mail'), email = pg_temp.person(id, 'mail'),
@@ -91,8 +91,8 @@ UPDATE restaurants SET owner_email = pg_temp.person(id, 'mail'), email = pg_temp
 UPDATE users SET first_name = pg_temp.person(id, 'first'), last_name = pg_temp.person(id, 'last'),
   email = pg_temp.person(id, 'mail'), password_hash = :'password_hash';
 -- One known address per level, for logging in.
-UPDATE users SET email = 'admin@staging.invalid' WHERE id = (SELECT id FROM users WHERE role = 'platform_admin' ORDER BY created_at LIMIT 1);
-UPDATE users SET email = 'owner@staging.invalid' WHERE id = (SELECT id FROM users WHERE role = 'org_owner' ORDER BY created_at LIMIT 1);
+UPDATE users SET email = 'admin@staging.example' WHERE id = (SELECT id FROM users WHERE role = 'platform_admin' ORDER BY created_at LIMIT 1);
+UPDATE users SET email = 'owner@staging.example' WHERE id = (SELECT id FROM users WHERE role = 'org_owner' ORDER BY created_at LIMIT 1);
 
 -- The proof: no address of a real mailbox is left in any text or JSON column.
 -- Texts of the booking pages may name our own. Help articles are public.
@@ -104,7 +104,7 @@ BEGIN
       AND table_name NOT IN ('doc_articles', 'doc_categories')
   LOOP
     EXECUTE format(
-      $q$SELECT count(*) FROM %I WHERE regexp_replace(%I::text, '[A-Za-z0-9._%%+-]+@([A-Za-z0-9-]+\.)*(platzeo\.de|staging\.invalid|platzeo\.invalid)', '', 'g') ~ '[A-Za-z0-9._%%+-]+@[A-Za-z0-9-]+\.[A-Za-z]{2,}'$q$,
+      $q$SELECT count(*) FROM %I WHERE regexp_replace(%I::text, '[A-Za-z0-9._%%+-]+@([A-Za-z0-9-]+\.)*(platzeo\.de|staging\.example|platzeo\.invalid)', '', 'g') ~ '[A-Za-z0-9._%%+-]+@[A-Za-z0-9-]+\.[A-Za-z]{2,}'$q$,
       c.table_name, c.column_name) INTO n;
     IF n > 0 THEN bad := bad || format(' %s.%s (%s)', c.table_name, c.column_name, n); END IF;
   END LOOP;
