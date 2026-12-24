@@ -170,6 +170,12 @@ None are in any repository.
   APKs and every `.env` must never be overwritten. `deploy.ps1.bak-1blu-2026-09-19`
   is the old script for the retired 1blu server.
 - `nginx/`: files installed on the web VM by hand.
+  - `platzeo-domain-certs.py` → `/usr/local/bin/`, `platzeo-domain-certs.cron` →
+    `/etc/cron.d/platzeo-domain-certs`. Every two minutes: certificates and
+    nginx files (`/etc/nginx/platzeo-domains.d/`) for the restaurants' own
+    domains. Needs `CERTIFICATE_SECRET` in the shared `.env`. Log:
+    `/var/log/platzeo-domain-certs.log`. Refuses names other server blocks of
+    this machine have.
   - `platzeo-log.conf` → `/etc/nginx/conf.d/`. Keeps tokens in links out of the
     access log. Every Platzeo server block has `access_log
     /var/log/nginx/access.log platzeo;`.

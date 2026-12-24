@@ -1,0 +1,5 @@
+# Certificates for the restaurants' own domains. Installed as
+# /etc/cron.d/platzeo-domain-certs.
+SHELL=/bin/bash
+PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+*/2 * * * * root platzeo-domain-certs.py >> /var/log/platzeo-domain-certs.log 2>&1
