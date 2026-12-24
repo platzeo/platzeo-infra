@@ -1,0 +1,9 @@
+/var/log/platzeo-domain-certs.log /var/log/platzeo-cron.log /var/log/platzeo-cert-sync.log {
+    monthly
+    rotate 6
+    compress
+    missingok
+    notifempty
+    copytruncate
+    su root root
+}

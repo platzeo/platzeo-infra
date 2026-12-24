@@ -176,6 +176,8 @@ None are in any repository.
     domains. Needs `CERTIFICATE_SECRET` in the shared `.env`. Log:
     `/var/log/platzeo-domain-certs.log`. Refuses names other server blocks of
     this machine have.
+  - `platzeo.logrotate` → `/etc/logrotate.d/platzeo`: the logs of the three
+    jobs.
   - `platzeo-log.conf` → `/etc/nginx/conf.d/`. Keeps tokens in links out of the
     access log. Every Platzeo server block has `access_log
     /var/log/nginx/access.log platzeo;`.
