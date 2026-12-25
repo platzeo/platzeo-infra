@@ -24,7 +24,7 @@ SELECT unnest(string_to_array(trim(regexp_replace($$
   connections newsletter_contacts
   custom_domains payment_accounts guest_payments payment_terms
   payment_attempts payment_refunds payment_disputes payment_differences
-  payment_fee_returns payment_payouts
+  payment_fee_returns payment_payouts vouchers voucher_entries
 $$, '\s+', ' ', 'g')), ' ')), 'empty';
 INSERT INTO plan
 SELECT unnest(string_to_array(trim(regexp_replace($$
@@ -33,6 +33,7 @@ SELECT unnest(string_to_array(trim(regexp_replace($$
   reservation_usage resource_blocks resource_categories resource_opening_hours
   resources restaurant_slug_redirects shifts tables tags user_restaurants
   staff_push_preferences events cron_heartbeats review_mail_settings sms_settings
+  voucher_settings
 $$, '\s+', ' ', 'g')), ' ')), 'keep';
 INSERT INTO plan
 SELECT unnest(string_to_array(trim(regexp_replace($$
