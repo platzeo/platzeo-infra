@@ -24,6 +24,7 @@ SELECT unnest(string_to_array(trim(regexp_replace($$
   connections newsletter_contacts
   custom_domains payment_accounts guest_payments payment_terms
   payment_attempts payment_refunds payment_disputes payment_differences
+  payment_fee_returns payment_payouts
 $$, '\s+', ' ', 'g')), ' ')), 'empty';
 INSERT INTO plan
 SELECT unnest(string_to_array(trim(regexp_replace($$
@@ -38,7 +39,7 @@ SELECT unnest(string_to_array(trim(regexp_replace($$
   organisations restaurants users guests guest_accounts reservations
   event_signups resource_bookings loyalty_cards loyalty_transactions
   credit_ledger restaurant_closures restaurant_notification_settings
-  staff_devices webhooks
+  staff_devices webhooks reservation_series
 $$, '\s+', ' ', 'g')), ' ')), 'rewrite';
 
 DO $$
@@ -87,11 +88,19 @@ UPDATE restaurant_closures SET note = NULL;
 UPDATE restaurant_notification_settings SET recipients = '[]'::jsonb;
 UPDATE staff_devices SET fingerprint = 'staging-' || id::text, name = 'Gerät ' || left(id::text, 4);
 UPDATE webhooks SET active = false, name = 'Webhook ' || left(id::text, 4), url = 'https://staging.example/webhook', secret = md5(random()::text), headers = '{}'::jsonb, last_error = NULL;
--- The keys are gone, so no webhook may name one.
-DO $$ BEGIN
-  IF EXISTS (SELECT 1 FROM information_schema.columns WHERE table_schema = 'public' AND table_name = 'webhooks' AND column_name = 'api_key_id') THEN
-    EXECUTE 'UPDATE webhooks SET api_key_id = NULL';
-  END IF;
+-- Columns that production may not have yet: free text about people, numbers, and
+-- the key a webhook was made with, because the keys are gone.
+DO $$
+DECLARE c text[];
+BEGIN
+  FOREACH c SLICE 1 IN ARRAY ARRAY[
+    ['webhooks', 'api_key_id'], ['guests', 'allergies'], ['reservations', 'phone'],
+    ['reservation_series', 'notes'], ['reservation_series', 'occasion']
+  ] LOOP
+    IF EXISTS (SELECT 1 FROM information_schema.columns WHERE table_schema = 'public' AND table_name = c[1] AND column_name = c[2]) THEN
+      EXECUTE format('UPDATE %I SET %I = NULL', c[1], c[2]);
+    END IF;
+  END LOOP;
 END $$;
 UPDATE organisations SET name = 'Betrieb ' || left(id::text, 4), billing_email = pg_temp.person(id, 'mail'),
   stripe_customer_id = NULL, stripe_subscription_id = NULL, stripe_subscription_status = NULL;
