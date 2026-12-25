@@ -108,7 +108,7 @@ UPDATE organisations SET name = 'Betrieb ' || left(id::text, 4), billing_email =
   stripe_customer_id = NULL, stripe_subscription_id = NULL, stripe_subscription_status = NULL;
 UPDATE restaurants SET owner_email = pg_temp.person(id, 'mail'), email = pg_temp.person(id, 'mail'),
   phone = pg_temp.person(id, 'phone'), address = 'Musterweg 1', impressum = NULL, impressum_url = NULL,
-  privacy_url = NULL, terms_url = NULL, custom_domain = NULL;
+  privacy_url = NULL, terms_url = NULL;
 -- One password for every account, from refresh.sh (kept in the vault).
 UPDATE users SET first_name = pg_temp.person(id, 'first'), last_name = pg_temp.person(id, 'last'),
   email = pg_temp.person(id, 'mail'), password_hash = :'password_hash';
