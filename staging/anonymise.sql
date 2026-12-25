@@ -32,7 +32,7 @@ SELECT unnest(string_to_array(trim(regexp_replace($$
   custom_roles doc_articles doc_categories loyalty_programs loyalty_rewards
   reservation_usage resource_blocks resource_categories resource_opening_hours
   resources restaurant_slug_redirects shifts tables tags user_restaurants
-  staff_push_preferences events cron_heartbeats review_mail_settings
+  staff_push_preferences events cron_heartbeats review_mail_settings sms_settings
 $$, '\s+', ' ', 'g')), ' ')), 'keep';
 INSERT INTO plan
 SELECT unnest(string_to_array(trim(regexp_replace($$
@@ -95,7 +95,8 @@ DECLARE c text[];
 BEGIN
   FOREACH c SLICE 1 IN ARRAY ARRAY[
     ['webhooks', 'api_key_id'], ['guests', 'allergies'], ['reservations', 'phone'],
-    ['reservation_series', 'notes'], ['reservation_series', 'occasion']
+    ['reservation_series', 'notes'], ['reservation_series', 'occasion'],
+    ['reservation_series', 'phone'], ['credit_ledger', 'recipient']
   ] LOOP
     IF EXISTS (SELECT 1 FROM information_schema.columns WHERE table_schema = 'public' AND table_name = c[1] AND column_name = c[2]) THEN
       EXECUTE format('UPDATE %I SET %I = NULL', c[1], c[2]);
