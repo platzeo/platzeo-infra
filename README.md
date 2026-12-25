@@ -207,3 +207,7 @@ None are in any repository.
 The repositories are public, so the runners cost nothing. platzeo-web runs its
 full suite on every pull request that is no draft, and nightly. Pull requests
 from outside the organisation need an approval before a workflow runs.
+
+## Licence
+
+[AGPL-3.0](LICENSE).
