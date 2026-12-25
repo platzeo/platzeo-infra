@@ -1,0 +1,5 @@
+# The database copies made before every deploy hold guests' data, so they go
+# after 14 days. Installed as /etc/cron.d/platzeo-dumps.
+SHELL=/bin/bash
+PATH=/usr/bin:/bin
+17 4 * * * root find /opt/platzeo/backups -maxdepth 1 -type f \( -name 'platzeo-before-*.dump' -o -name 'docs-before-*.dump' \) -mtime +14 -delete
