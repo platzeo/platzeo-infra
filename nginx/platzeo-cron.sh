@@ -22,12 +22,13 @@ if [ -z "$SECRET" ]; then
   exit 1
 fi
 
-# -f: a 4xx or 5xx answer is an error (exit 22) and ends up in the log.
-if ! OUT=$(curl -sS -f -m "$MAX" \
+# A 4xx or 5xx answer is an error (exit 22) and ends up in the log, with the
+# report that names the part that failed.
+if ! OUT=$(curl -sS --fail-with-body -m "$MAX" \
   -H "Host: www.platzeo.de" \
   -H "Authorization: Bearer $SECRET" \
   "http://[::1]:$(cat /opt/platzeo/active-port)/api/cron/$ROUTE" 2>&1); then
-  echo "$(date -Is) $ROUTE: FAILED: $OUT" >&2
+  echo "$(date -Is) $ROUTE: FAILED: $(printf '%s' "$OUT" | tr '\n' ' ' | cut -c1-1500)" >&2
   exit 1
 fi
 
