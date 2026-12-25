@@ -24,7 +24,7 @@ SELECT unnest(string_to_array(trim(regexp_replace($$
   connections newsletter_contacts
   custom_domains payment_accounts guest_payments payment_terms
   payment_attempts payment_refunds payment_disputes payment_differences
-  payment_fee_returns payment_payouts vouchers voucher_entries
+  payment_fee_returns payment_payouts vouchers voucher_entries voucher_withdrawals
 $$, '\s+', ' ', 'g')), ' ')), 'empty';
 INSERT INTO plan
 SELECT unnest(string_to_array(trim(regexp_replace($$
