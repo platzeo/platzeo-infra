@@ -170,6 +170,8 @@ None are in any repository.
   APKs and every `.env` must never be overwritten.
 - `nginx/`: files installed on the web VM by hand.
   - `platzeo.conf` → `/etc/nginx/sites-available/platzeo`, the server blocks.
+  - `platzeo-dumps.cron` → `/etc/cron.d/platzeo-dumps`, deletes the database
+    copies made before a deploy after 14 days
   - `platzeo-domain-certs.py` → `/usr/local/bin/`, `platzeo-domain-certs.cron` →
     `/etc/cron.d/platzeo-domain-certs`. Every two minutes: certificates and
     nginx files (`/etc/nginx/platzeo-domains.d/`) for the restaurants' own
